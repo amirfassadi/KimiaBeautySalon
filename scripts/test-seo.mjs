@@ -65,8 +65,8 @@ const privacyHead=await call('/privacy',{method:'HEAD'});
 assert.equal(privacyHead.status,200);
 assert.equal(await privacyHead.text(),'');
 const privacySlash=await call('/privacy/');
-assert.equal(privacySlash.status,404);
-assert.equal(privacySlash.headers.get('location'),null);
+assert.equal(privacySlash.status,308);
+assert.equal(privacySlash.headers.get('location'),'/privacy');
 assert.match(home,/<a[^>]+href="\/services\/nails"[^>]*>کاشت ناخن در غرب تهران و صادقیه<\/a>/);
 assert.doesNotMatch(home,/old\.example|untrusted\.example|__SEO_HEAD__|>null</);
 const salon=schema(home)['@graph'].find(item=>item['@type']==='BeautySalon');
@@ -138,7 +138,7 @@ for(const path of ['/','/services/nails','/robots.txt','/sitemap.xml']) {
  assert.equal(response.status,200,path+' must accept HEAD');
  assert.equal(await response.text(),'');
 }
-for(const [path,target] of [['/index.html?source=test','/?source=test'],['/services/nails/?source=test','/services/nails?source=test']]) {
+for(const [path,target] of [['/index.html?source=test','/?source=test'],['/services/nails/?source=test','/services/nails?source=test'],['/privacy/?source=test','/privacy?source=test']]) {
  response=await call(path);
  assert.equal(response.status,308);
  assert.equal(response.headers.get('location'),target);

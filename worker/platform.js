@@ -142,7 +142,7 @@ async function adminApi(request,env,path){const actor=requireAdmin(request,env),
 }
 async function platformRoute(request,env){const url=new URL(request.url),path=url.pathname;
  try{
- if(request.method==='GET'&&(path==='/index.html'||/^\/services\/[a-z0-9-]+\/$/.test(path)))return new Response(null,{status:308,headers:{location:(path==='/index.html'?'/':path.slice(0,-1))+url.search,'cache-control':'public, max-age=3600'}});
+ if(request.method==='GET'&&(path==='/index.html'||path==='/privacy/'||/^\/services\/[a-z0-9-]+\/$/.test(path)))return new Response(null,{status:308,headers:{location:(path==='/index.html'?'/':path.slice(0,-1))+url.search,'cache-control':'public, max-age=3600'}});
 if(path==='/api/auth/status'&&request.method==='GET')return customerAuthStatus(env);
 if(path==='/api/auth/otp/send'||path==='/api/auth/otp/verify'||path==='/api/auth/register'){if(request.headers.get('origin')&&request.headers.get('origin')!==url.origin)throw new ApiError(403,'درخواست معتبر نیست.');return await customerAuthApi(request,env,path)}
  if(path==='/api/bookings/lookup'&&request.method==='POST'){

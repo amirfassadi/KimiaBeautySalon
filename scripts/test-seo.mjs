@@ -10,6 +10,7 @@ let services=[
  {id:'eyes-id',slug:'eyes',name_fa:'ابرو و مژه',description_fa:null},
  {id:'makeup-id',slug:'makeup',name_fa:'میکاپ و گریم',description_fa:null},
  {id:'atelier-id',slug:'atelier',name_fa:'آتلیهٔ عکاسی',description_fa:null},
+ {id:'skin-id',slug:'skin',name_fa:'مراقبت پوست',description_fa:null},
 ];
 let gallery=[];
 const env={SELF_HOSTED:true,SELF_HOSTED_BASE_URL:base,DB_ADAPTER:async path=>{
@@ -181,16 +182,26 @@ for(const [slug,keyword,faq,parent] of landingPages) {
  assert.ok(crumbs.every(item=>item.item===base+'/'||item.item.startsWith(base+'/services/')),'Every breadcrumb item must have a valid URL: '+path);
  if(parent)assert.equal(crumbs[1].item,base+'/services/'+parent);
  if(slug==='eyelash-extensions') {
-  assert.equal(html.match(/<title>(.*?)<\/title>/)[1],'کاشت مژه و اکستنشن مژه در غرب تهران | سالن کیمیا');
-  assert.match(html,/<meta name="description" content="برای کاشت یا اکستنشن مژه در صادقیه و غرب تهران، مدل دلخواه و عوامل هزینه را بررسی کنید و برای دریافت جزئیات و هماهنگی نوبت با سالن کیمیا تماس بگیرید\."/);
+  assert.equal(html.match(/<title>(.*?)<\/title>/)[1],'کاشت و اکستنشن مژه در صادقیه | سالن کیمیا');
+  assert.match(html,/<meta name="description" content="برای کاشت یا اکستنشن مژه در صادقیه، مدل دلخواه و وجود کار قبلی را هنگام هماهنگی اعلام کنید\. راهنمای انتخاب ظاهر، عوامل هزینه و اطلاعات تماس سالن کیمیا را ببینید\."/);
   assert.ok(html.includes('href="/services/eyes">خدمات ابرو و مژه در صادقیه و غرب تهران</a>'));
  }
  response=await call(path,{method:'HEAD'});
  assert.equal(response.status,200);
  assert.equal(await response.text(),'');
 }
-assert.equal(titles.size,landingPages.length);
-assert.equal(descriptions.size,landingPages.length);
+const metadataSlugs=['haircut','hair-color','eyelash-extensions','makeup','hair','nails','eyes','skin','atelier'];
+const metadataTitles=new Set(),metadataDescriptions=new Set();
+for(const slug of metadataSlugs) {
+ html=await (await call('/services/'+slug)).text();
+ const pageTitle=html.match(/<title>(.*?)<\/title>/)?.[1];
+ const pageDescription=html.match(/<meta name="description" content="([^"]*)"/)?.[1];
+ assert.ok(pageTitle&&pageTitle.includes('کیمیا'),'Service title must identify the brand: '+slug);
+ assert.ok(pageDescription&&pageDescription.length>=100&&pageDescription.length<=170,'Service meta description must be useful and concise: '+slug);
+ metadataTitles.add(pageTitle);metadataDescriptions.add(pageDescription);
+}
+assert.equal(metadataTitles.size,metadataSlugs.length,'Every service page must have a distinct title.');
+assert.equal(metadataDescriptions.size,metadataSlugs.length,'Every service page must have a distinct meta description.');
 services.find(s=>s.slug==='eyes').name_fa='';
 html=await (await call('/services/eyelash-extensions')).text();
 const fallbackCrumbs=schema(html)['@graph'].find(item=>item['@type']==='BreadcrumbList').itemListElement;

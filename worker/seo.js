@@ -2,7 +2,7 @@
 const SERVICE_SEARCH_CONTENT = {
  haircut: {parent_slug:'hair',name:'کوتاهی مو',heading:'کوتاهی مو زنانه در غرب تهران و صادقیه',description:'کوتاهی مو زنانه در کیمیا، صادقیه و پیامبر شرقی؛ راهنمای انتخاب مدل کوتاه و لایه‌ای، عوامل قیمت و هماهنگی نوبت با سالن در غرب تهران.'},
  'hair-color': {parent_slug:'hair',name:'رنگ مو',heading:'رنگ مو در غرب تهران و صادقیه',description:'رنگ مو در کیمیا، صادقیه و غرب تهران؛ مقایسه رنگ کامل، رنگ ریشه، هایلایت و رنگساژ، عوامل هزینه و تماس برای بررسی مو و هماهنگی نوبت.'},
- 'eyelash-extensions': {parent_slug:'eyes',name:'کاشت مژه و اکستنشن مژه',heading:'کاشت مژه و اکستنشن مژه در غرب تهران و صادقیه',description:'کاشت مژه و اکستنشن مژه در سالن کیمیا، صادقیه و غرب تهران؛ انتخاب ظاهر دلخواه، پرسش‌های پیش از مراجعه، عوامل هزینه و تماس برای هماهنگی.'},
+ 'eyelash-extensions': {parent_slug:'eyes',name:'کاشت مژه و اکستنشن مژه',heading:'کاشت مژه و اکستنشن مژه در غرب تهران و صادقیه',title:'کاشت مژه و اکستنشن مژه در غرب تهران | سالن کیمیا',metaDescription:'برای کاشت یا اکستنشن مژه در صادقیه و غرب تهران، مدل دلخواه و عوامل هزینه را بررسی کنید و برای دریافت جزئیات و هماهنگی نوبت با سالن کیمیا تماس بگیرید.',description:'کاشت مژه و اکستنشن مژه در سالن کیمیا، صادقیه و غرب تهران؛ انتخاب ظاهر دلخواه، پرسش‌های پیش از مراجعه، عوامل هزینه و تماس برای هماهنگی.'},
  makeup: {heading:'میکاپ و گریم در صادقیه و غرب تهران', description:'میکاپ و گریم در سالن زیبایی کیمیا در صادقیه، غرب تهران؛ برای بررسی سبک آرایش، جزئیات خدمت و هماهنگی زمان با سالن تماس بگیرید.'},
  hair: {heading:'خدمات مو در صادقیه و غرب تهران', description:'خدمات مو در سالن زیبایی کیمیا، صادقیه و غرب تهران؛ برای انتخاب خدمت، بررسی مدل دلخواه و هماهنگی زمان با سالن تماس بگیرید.'},
  nails: {heading:'کاشت ناخن در غرب تهران و صادقیه', description:'کاشت ناخن در کیمیا، صادقیه و پیامبر شرقی؛ راهنمای تفاوت کاشت، ترمیم و ژلیش، انتخاب فرم و طرح، عوامل قیمت و هماهنگی نوبت در غرب تهران.'},
@@ -105,7 +105,7 @@ function searchServiceCatalog(records) {
 }
 function serviceSearchLinks(parentSlug,catalog) {
  const children=catalog.filter(s=>s.parent_slug===parentSlug);
- return children.length?'<ul class="service-subpages">'+children.map(s=>`<li><a href="/services/${encodeURIComponent(s.slug)}">${escapeHtml(s.name_fa)} در غرب تهران</a></li>`).join('')+'</ul>':'';
+ return children.length?'<ul class="service-subpages">'+children.map(s=>`<li><a href="/services/${encodeURIComponent(s.slug)}">${escapeHtml(s.name_fa)} در صادقیه و غرب تهران</a></li>`).join('')+'</ul>':'';
 }
 const NAIL_SEARCH_SECTIONS = [
  ['انتخاب طرح برای کاشت ناخن', 'برای انتخاب کاشت ناخن، به فرم و طول دلخواه ناخن و استفاده روزمره از دست‌ها فکر کنید. اگر طرح مشخصی در نظر دارید، تصویر آن را همراه داشته باشید تا امکان اجرا و جزئیات کار را پیش از شروع با ناخن‌کار بررسی کنید.'],
@@ -122,7 +122,7 @@ function serviceSearchContent(service,settings) {
  const profile=SERVICE_SEARCH_CONTENT[service.slug];
  const heading=profile?.heading||service.name_fa+' در صادقیه تهران';
  const summary=service.description_fa?.trim()||profile?.description||'برای آشنایی با '+service.name_fa+' و هماهنگی زمان مراجعه با '+settings.name+' تماس بگیرید.';
- return {heading,summary,title:service.seo_title?.trim()||heading+' | '+settings.name,description:service.seo_description?.trim()||summary};
+ return {heading,summary,title:service.seo_title?.trim()||profile?.title||heading+' | '+settings.name,description:service.seo_description?.trim()||profile?.metaDescription||summary};
 }
 function seoHead(path,title,description,data,base=BASE_URL) {
  const url=base+path;

@@ -173,7 +173,9 @@ for(const [slug,keyword,faq,parent] of landingPages) {
  descriptions.add(html.match(/<meta name="description" content="([^"]*)"/)[1]);
  const serviceSchema=schema(html)['@graph'].find(item=>item['@type']==='Service');
  assert.equal(serviceSchema.url,base+path);
- const crumbs=schema(html)['@graph'].find(item=>item['@type']==='BreadcrumbList').itemListElement;
+ const breadcrumbList=schema(html)['@graph'].find(item=>item['@type']==='BreadcrumbList');
+ assert.ok(typeof breadcrumbList.name==='string'&&breadcrumbList.name.trim(),'BreadcrumbList must have a non-empty name: '+path);
+ const crumbs=breadcrumbList.itemListElement;
  assert.equal(crumbs.length,parent?3:2);
  assert.ok(crumbs.every(item=>typeof item.name==='string'&&item.name.trim()),'Every breadcrumb item must have a non-empty name: '+path);
  assert.ok(crumbs.every(item=>item.item===base+'/'||item.item.startsWith(base+'/services/')),'Every breadcrumb item must have a valid URL: '+path);

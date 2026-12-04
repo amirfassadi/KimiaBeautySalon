@@ -65,7 +65,7 @@ async function servicePage(slug,env) {
   businessSchema(settings,base,data.hours),
   {'@type':'Service','@id':base+path+'#service',name:heading,serviceType:s.name_fa,description,provider:{'@id':base+'/#salon'},areaServed:['صادقیه','غرب تهران'],url:base+path},
   {'@type':'WebPage','@id':base+path+'#page',url:base+path,name:title,description,inLanguage:'fa-IR',mainEntity:{'@id':base+path+'#service'},breadcrumb:{'@id':base+path+'#breadcrumb'}},
-  {'@type':'BreadcrumbList','@id':base+path+'#breadcrumb',itemListElement:crumbs.map((crumb,i)=>({'@type':'ListItem',position:i+1,name:crumb.name,item:base+crumb.path}))},
+  {'@type':'BreadcrumbList','@id':base+path+'#breadcrumb',name:'مسیر صفحه: '+heading,itemListElement:crumbs.map((crumb,i)=>({'@type':'ListItem',position:i+1,name:crumb.name,item:base+crumb.path}))},
  ]};
  const gallery=s.id?(data.gallery||[]).filter(g=>g.service_id===s.id):[];
  const galleryHtml=gallery.length?'<section><h2>نمونه‌کارهای مرتبط</h2><div>'+gallery.map(g=>`<figure><img src="${escapeHtml(g.image_url)}" alt="${escapeHtml(g.alt_text_fa)}" loading="lazy"><figcaption>${escapeHtml(g.caption_fa||'')}</figcaption></figure>`).join('')+'</div></section>':'';

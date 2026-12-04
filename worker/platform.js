@@ -57,7 +57,9 @@ async function servicePage(slug,env) {
  if(!s)return htmlResponse(simplePage('صفحه پیدا نشد','<h1>این خدمت پیدا نشد</h1>'),404);
  const {settings}=data,services=data.searchServices,{title,description,heading,summary}=serviceSearchContent(s,settings),path='/services/'+s.slug;
  const parent=services.find(other=>other.slug===s.parent_slug);
- const crumbs=[{name:settings.name,path:'/'},...(parent?[{name:parent.name_fa,path:'/services/'+parent.slug}]:[]),{name:s.name_fa,path}];
+ const parentName=parent?.name_fa?.trim()||(parent?serviceSearchContent(parent,settings).heading:'');
+ const currentName=s.name_fa?.trim()||SERVICE_SEARCH_CONTENT[s.slug]?.name||heading;
+ const crumbs=[{name:settings.name?.trim()||'سالن زیبایی کیمیا',path:'/'},...(parent?[{name:parentName,path:'/services/'+parent.slug}]:[]),{name:currentName,path}];
  const breadcrumbs='<nav aria-label="مسیر صفحه">'+crumbs.map((crumb,i)=>i===crumbs.length-1?`<span aria-current="page">${escapeHtml(crumb.name)}</span>`:`<a href="${escapeHtml(crumb.path)}">${escapeHtml(crumb.name)}</a><span aria-hidden="true"> / </span>`).join('')+'</nav>';
  const schema={'@context':'https://schema.org','@graph':[
   businessSchema(settings,base,data.hours),
@@ -68,7 +70,7 @@ async function servicePage(slug,env) {
  const gallery=s.id?(data.gallery||[]).filter(g=>g.service_id===s.id):[];
  const galleryHtml=gallery.length?'<section><h2>نمونه‌کارهای مرتبط</h2><div>'+gallery.map(g=>`<figure><img src="${escapeHtml(g.image_url)}" alt="${escapeHtml(g.alt_text_fa)}" loading="lazy"><figcaption>${escapeHtml(g.caption_fa||'')}</figcaption></figure>`).join('')+'</div></section>':'';
  const related=services.filter(other=>other.slug!==slug);
- const relatedHtml=related.length?'<section><h2>دیگر خدمات سالن کیمیا</h2><ul>'+related.map(other=>`<li><a href="/services/${encodeURIComponent(other.slug)}">${escapeHtml(other.name_fa)}</a></li>`).join('')+'</ul></section>':'';
+ const relatedHtml=related.length?'<section><h2>دیگر خدمات سالن کیمیا</h2><ul>'+related.map(other=>`<li><a href="/services/${encodeURIComponent(other.slug)}">${escapeHtml(serviceSearchContent(other,settings).heading)}</a></li>`).join('')+'</ul></section>':'';
  return htmlResponse(simplePage(title,`${breadcrumbs}<h1>${escapeHtml(heading)}</h1><p>${escapeHtml(summary)}</p>${SERVICE_DECISION_GUIDES[slug]?`<p>${escapeHtml(SERVICE_DECISION_GUIDES[slug].intro)}</p>`:""}${serviceDecisionContents(slug)}${serviceSearchLinks(slug,services)}<div class="panel"><h2>برای هماهنگی این خدمت</h2><p>${escapeHtml(s.details_fa||'برای آشنایی با جزئیات این خدمت و بررسی سبک دلخواهتان، با سالن هماهنگ کنید. زمان و جزئیات پس از بررسی توسط مجموعه هماهنگ می‌شود.')}</p><a class="cta" href="tel:${escapeHtml(settings.phone)}">تماس برای هماهنگی</a><p>شماره تماس: <a href="tel:${escapeHtml(settings.phone)}" dir="ltr">${escapeHtml(settings.phone)}</a></p></div>${galleryHtml}${serviceSearchBody(slug,services,settings)}<section id="salon-address"><h2>نشانی سالن و مسیر مراجعه</h2><p>${escapeHtml(settings.address)}</p><p>برای مراجعه به ${escapeHtml(s.name_fa)} در صادقیه و غرب تهران، مسیر سالن در خیابان پیامبر شرقی و اشرفی اصفهانی را با یکی از مسیریاب‌ها باز کنید.</p>${salonDirections()}</section>${relatedHtml}`,seoHead(path,title,description,schema,base)+`<style>${SERVICE_GUIDE_CSS}</style>`));
 }
 function authConfigured(env){return env.AUTH_CUSTOMER_ENABLED==='true'&&configReady(env)&&typeof env.AUTH_SMS_URL==='string'&&env.AUTH_SMS_URL.length>0&&typeof env.AUTH_SMS_TOKEN==='string'&&env.AUTH_SMS_TOKEN.length>0}

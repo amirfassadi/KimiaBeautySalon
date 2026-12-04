@@ -76,6 +76,7 @@ assert.equal(salon.hasMap,'https://maps.app.goo.gl/T3swhBD3iiGWLzvk8');
 assert.deepEqual(salon.geo,{'@type':'GeoCoordinates',latitude:35.7318808,longitude:51.3303384});
 assert.match(home,/آرایشگاه زنانه در صادقیه/);
 assert.match(home,/آیت‌الله کاشانی/);
+assert.ok(home.includes('href="/services/eyelash-extensions">کاشت مژه و اکستنشن مژه در صادقیه و غرب تهران</a>'));
 assert.doesNotMatch(home,/__LOCAL_SEARCH__|__SALON_DIRECTIONS__/);
 function checkDirections(page) {
  for(const provider of ['google','neshan','balad','waze'])assert.equal((page.match(new RegExp('<a data-map-provider="'+provider+'"','g'))||[]).length,1);
@@ -174,13 +175,25 @@ for(const [slug,keyword,faq,parent] of landingPages) {
  assert.equal(serviceSchema.url,base+path);
  const crumbs=schema(html)['@graph'].find(item=>item['@type']==='BreadcrumbList').itemListElement;
  assert.equal(crumbs.length,parent?3:2);
+ assert.ok(crumbs.every(item=>typeof item.name==='string'&&item.name.trim()),'Every breadcrumb item must have a non-empty name: '+path);
+ assert.ok(crumbs.every(item=>item.item===base+'/'||item.item.startsWith(base+'/services/')),'Every breadcrumb item must have a valid URL: '+path);
  if(parent)assert.equal(crumbs[1].item,base+'/services/'+parent);
+ if(slug==='eyelash-extensions') {
+  assert.equal(html.match(/<title>(.*?)<\/title>/)[1],'کاشت مژه و اکستنشن مژه در غرب تهران | سالن کیمیا');
+  assert.match(html,/<meta name="description" content="برای کاشت یا اکستنشن مژه در صادقیه و غرب تهران، مدل دلخواه و عوامل هزینه را بررسی کنید و برای دریافت جزئیات و هماهنگی نوبت با سالن کیمیا تماس بگیرید\."/);
+  assert.ok(html.includes('href="/services/eyes">خدمات ابرو و مژه در صادقیه و غرب تهران</a>'));
+ }
  response=await call(path,{method:'HEAD'});
  assert.equal(response.status,200);
  assert.equal(await response.text(),'');
 }
 assert.equal(titles.size,landingPages.length);
 assert.equal(descriptions.size,landingPages.length);
+services.find(s=>s.slug==='eyes').name_fa='';
+html=await (await call('/services/eyelash-extensions')).text();
+const fallbackCrumbs=schema(html)['@graph'].find(item=>item['@type']==='BreadcrumbList').itemListElement;
+assert.equal(fallbackCrumbs[1].name,'خدمات ابرو و مژه در صادقیه و غرب تهران');
+services.find(s=>s.slug==='eyes').name_fa='ابرو و مژه';
 // The decision guides must remain usable without client JS: each shortcut
 // resolves, tables have accessible headers and every service link is available.
 for(const slug of ['haircut','hair-color','nails','atelier']) {

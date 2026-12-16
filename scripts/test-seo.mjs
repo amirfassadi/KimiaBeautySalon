@@ -3,7 +3,7 @@ import vm from 'node:vm';
 import worker from '../dist/server/index.js';
 
 const base='https://kbkimiabeauty.ir';
-let settings={name:'سالن زیبایی کیمیا',phone:'+989307897825',address:'تهران، اشرفی اصفهانی، خیابان پیامبر شرقی، خیابان شهاب، گلستان ۱۲، پلاک ۱۱، واحد ۱',public_base_url:'https://old.example.test'};
+let settings={name:'سالن زیبایی کیمیا',phone:'+989111111111',address:'تهران، اشرفی اصفهانی، خیابان پیامبر شرقی، خیابان شهاب، گلستان ۱۲، پلاک ۱۱، واحد ۱',public_base_url:'https://old.example.test'};
 let services=[
  {id:'nails-id',slug:'nails',name_fa:'خدمات ناخن',description_fa:null,seo_title:null,seo_description:null},
  {id:'hair-id',slug:'hair',name_fa:'خدمات مو',description_fa:''},
@@ -23,6 +23,17 @@ const env={SELF_HOSTED:true,SELF_HOSTED_BASE_URL:base,DB_ADAPTER:async path=>{
 }};
 const call=(path,options={})=>worker.fetch(new Request('https://untrusted.example'+path,options),env);
 const schema=html=>JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+
+const configuredPhone=settings.phone;
+settings.phone='+989307897825';
+for(const path of ['/','/services/hair']) {
+ const legacyPhonePage=await call(path);
+ assert.equal(legacyPhonePage.status,200);
+ const legacyPhoneHtml=await legacyPhonePage.text();
+ assert.ok(legacyPhoneHtml.includes('href="tel:+989307897802"'));
+ assert.ok(!legacyPhoneHtml.includes('+989307897825'));
+}
+settings.phone=configuredPhone;
 
 let response=await call('/');
 const home=await response.text();
